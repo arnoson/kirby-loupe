@@ -72,12 +72,21 @@ const reindexChunked = async () => {
   store.state = "index-chunks"
   store.progress = 1 // Show immediate feedback that process started
 
-  const uuids = await api.get(
-    "/plugin-kirby-loupe/reindex-chunk/start",
-    undefined,
-    undefined,
-    true,
-  )
+  let uuids: string[]
+  try {
+    uuids = await api.get(
+      "/plugin-kirby-loupe/reindex-chunk/start",
+      undefined,
+      undefined,
+      true,
+    )
+  } catch (e) {
+    // E.g. a missing permission, otherwise the field would hang in its
+    // loading state.
+    store.error = e
+    store.state = "error"
+    return
+  }
   store.count = uuids.length
 
   const chunkSize = typeof props.chunk === "number" ? props.chunk : 100

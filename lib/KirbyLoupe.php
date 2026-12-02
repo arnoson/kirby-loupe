@@ -4,6 +4,7 @@ namespace arnoson;
 
 use Kirby\Cms\App;
 use Kirby\Cms\Page;
+use Kirby\Exception\PermissionException;
 use Kirby\Http\Uri;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\Pagination;
@@ -69,6 +70,17 @@ class KirbyLoupe {
 
   public static function clearIndex() {
     static::loupe()->deleteAllDocuments();
+  }
+
+  /**
+   * Throws unless the current user has the `arnoson.kirby-loupe.reindex`
+   * permission. Used by the API routes behind the Panel field.
+   */
+  public static function authorizeReindex(): void {
+    $permissions = kirby()->user()?->role()->permissions();
+    if ($permissions?->for("arnoson.kirby-loupe", "reindex") !== true) {
+      throw new PermissionException();
+    }
   }
 
   public static function indexPage(Page $page) {
