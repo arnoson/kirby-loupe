@@ -95,9 +95,13 @@ App::plugin("arnoson/kirby-loupe", [
         "method" => "POST",
         "action" => function () {
           KirbyLoupe::authorizeReindex();
-          $uuids = kirby()->request()->data()["uuids"];
+          $uuids = kirby()->request()->data()["uuids"] ?? [];
           foreach ($uuids as $uuid) {
-            KirbyLoupe::indexPage(page($uuid));
+            $page = page($uuid);
+            // Same pages as a full reindex: no drafts, only included pages.
+            if ($page && !$page->isDraft() && KirbyLoupe::includePage($page)) {
+              KirbyLoupe::indexPage($page);
+            }
           }
           return true;
         },
