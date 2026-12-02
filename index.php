@@ -70,6 +70,7 @@ App::plugin("arnoson/kirby-loupe", [
     "routes" => [
       [
         "pattern" => "plugin-kirby-loupe/reindex-all",
+        "method" => "POST",
         "action" => function () {
           KirbyLoupe::authorizeReindex();
           return ["count" => KirbyLoupe::reindex()];
@@ -77,6 +78,7 @@ App::plugin("arnoson/kirby-loupe", [
       ],
       [
         "pattern" => "plugin-kirby-loupe/reindex-chunk/start",
+        "method" => "POST",
         "action" => function () {
           KirbyLoupe::authorizeReindex();
           KirbyLoupe::clearIndex();

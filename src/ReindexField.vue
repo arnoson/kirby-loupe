@@ -59,7 +59,7 @@ const reindex = () => {
 const reindexAll = async () => {
   store.state = "index"
   try {
-    const result = await api.get("plugin-kirby-loupe/reindex-all")
+    const result = await api.post("plugin-kirby-loupe/reindex-all")
     store.count = result.count
     store.state = "success"
   } catch (e) {
@@ -74,8 +74,9 @@ const reindexChunked = async () => {
 
   let uuids: string[]
   try {
-    uuids = await api.get(
+    uuids = await api.post(
       "/plugin-kirby-loupe/reindex-chunk/start",
+      undefined,
       undefined,
       undefined,
       true,
