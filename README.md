@@ -119,6 +119,16 @@ fields:
     chunk: 500 # or increase chunk size
 ```
 
+Reindexing via the Panel requires the `reindex` permission. All roles have it by default. To prevent a role from reindexing (and from clearing the index), disable it in the role's blueprint:
+
+```yaml
+# site/blueprints/users/editor.yml
+title: Editor
+permissions:
+  arnoson.kirby-loupe:
+    reindex: false
+```
+
 ## Pagination
 
 The result has a pagination attached, so you can build your navigation, see the `/example/site/templates/default` for a full example.

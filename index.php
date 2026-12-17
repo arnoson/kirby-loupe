@@ -37,6 +37,12 @@ App::plugin("arnoson/kirby-loupe", [
     "loupe-reindex" => LoupeReindexField::class,
   ],
 
+  // Granted to all roles by default, can be disabled per role in the user
+  // blueprint, see README.
+  "permissions" => [
+    "reindex" => true,
+  ],
+
   "hooks" => [
     "page.changeStatus:after" => function (Page $newPage, Page $oldPage) {
       if ($newPage->status() === "draft") {
@@ -64,11 +70,17 @@ App::plugin("arnoson/kirby-loupe", [
     "routes" => [
       [
         "pattern" => "plugin-kirby-loupe/reindex-all",
-        "action" => fn() => ["count" => KirbyLoupe::reindex()],
+        "method" => "POST",
+        "action" => function () {
+          KirbyLoupe::authorizeReindex();
+          return ["count" => KirbyLoupe::reindex()];
+        },
       ],
       [
         "pattern" => "plugin-kirby-loupe/reindex-chunk/start",
+        "method" => "POST",
         "action" => function () {
+          KirbyLoupe::authorizeReindex();
           KirbyLoupe::clearIndex();
           $uuids = [];
           $pages = site()
@@ -84,9 +96,14 @@ App::plugin("arnoson/kirby-loupe", [
         "pattern" => "plugin-kirby-loupe/reindex-chunk",
         "method" => "POST",
         "action" => function () {
-          $uuids = kirby()->request()->data()["uuids"];
+          KirbyLoupe::authorizeReindex();
+          $uuids = kirby()->request()->data()["uuids"] ?? [];
           foreach ($uuids as $uuid) {
-            KirbyLoupe::indexPage(page($uuid));
+            $page = page($uuid);
+            // Same pages as a full reindex: no drafts, only included pages.
+            if ($page && !$page->isDraft() && KirbyLoupe::includePage($page)) {
+              KirbyLoupe::indexPage($page);
+            }
           }
           return true;
         },
